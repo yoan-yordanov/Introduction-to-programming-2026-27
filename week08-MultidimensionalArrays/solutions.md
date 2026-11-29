@@ -179,3 +179,311 @@ c_{21} & c_{22} & c_{23} & c_{24}
 c_{ij} = \sum_{k=1}^{3} a_{ik} \cdot b_{kj}
 ```
 
+## Задача 6 - Сума на главния и вторичния диагонал
+
+Първи начин: (линейна сложност)
+
+```c++
+#include <iostream>
+
+const unsigned N = 3;
+
+int sumPrimary(const int matrix[][N]) {
+    int sum = 0;
+    for (unsigned i = 0; i < N; ++i) {
+        sum += matrix[i][i];
+    }
+    return sum;
+}
+
+int sumSecondary(const int matrix[][N]) {
+    int sum = 0;
+    for (unsigned i = 0; i < N; ++i) {
+        sum += matrix[i][N - i - 1];
+    }
+    return sum;
+}
+
+int main() {
+    int matrix[N][N] = { { 1, 2, 10 }, { 4, 5, 6 }, { 7, 8, 9 } };
+    std::cout << "Primary diagonal sum: " << sumPrimary(matrix) << '\n';
+    std::cout << "Secondary diagonal sum: " << sumSecondary(matrix) << '\n';
+    return 0;
+}
+```
+
+Втори начин: (квадратна сложност)
+
+Обхождате всеки елемент на матрицата и проверявате за неговите индекси `i` и `j`дали:
+- `i == j`;
+- `i + j == N - 1`.
+
+Става, но за големи входове (например N = 10000) разликата в броя операции е значителна.
+
+## Задача 7 - Магическа матрица
+
+```c++
+#include <iostream>
+
+const unsigned MAX_SIZE = 10;
+
+int getSumAtRow(const int matrix[][MAX_SIZE], unsigned N, unsigned row) {
+    int sum = 0;
+    for (unsigned col = 0; col < N; ++col) {
+        sum += matrix[row][col];
+    }
+    return sum;
+}
+
+int getSumAtColumn(const int matrix[][MAX_SIZE], unsigned N, unsigned col) {
+    int sum = 0;
+    for (unsigned row = 0; row < N; ++row) {
+        sum += matrix[row][col];
+    }
+    return sum;
+}
+
+bool isMagicMatrix(const int matrix[MAX_SIZE][MAX_SIZE], unsigned N) {
+    int sumFirstRow = getSumAtRow(matrix, N, 0);
+    int sumFirstCol = getSumAtColumn(matrix, N, 0);
+    if (sumFirstRow != sumFirstCol) {
+        return false;
+    }
+    for (unsigned row = 1; row < N; ++row) {
+        if (sumFirstRow != getSumAtRow(matrix, N, row)) {
+            return false;
+        }
+    }
+    for (unsigned col = 1; col < N; ++col) {
+        if (sumFirstCol != getSumAtColumn(matrix, N, col)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+int main() {
+    int matrix[MAX_SIZE][MAX_SIZE] = { {8, 1, 6}, {3, 5, 7}, {4, 9, 2}};
+    std::cout << "Matrix is" << (isMagicMatrix(matrix, 3) ? "" : " not") << " magic.\n";
+    return 0;
+}
+```
+
+Прекрасен пример за разделяне на задачата на по-малки задачи чрез функции.
+
+# Задача 8 - Нули над вторичния диагонал
+
+```c++
+#include <iostream>
+
+constexpr unsigned N = 4;
+
+bool areZeroesAboveSecondary(const int A[][N]) {
+    for (unsigned i = 0; i < N; ++i) {
+        for (unsigned j = 0; i + j < N - 1; ++j) {
+            //std::cout << A[i][j] << ' ';
+            if (A[i][j] != 0) return false;
+        }
+        //std::cout << '\n';
+    }
+    return true;
+}
+
+bool areZeroesUnderSecondary(const int A[][N]) {
+    for (int i = N - 1; i >= 0; --i) {
+        for (int j = N - 1; i + j > N - 1; --j) {
+            //std::cout << A[i][j] << ' ';
+            if (A[i][j] != 0) return false;
+        }
+        //std::cout << '\n';
+    }
+    return true;
+}
+
+int getDeterminantDiagonalMatrix(const int A[][N]) {
+    int det = 1;
+    for (unsigned i = 0; i < N; ++i) {
+        det *= A[i][N - i - 1];
+    }
+    return det;
+}
+
+int main() {
+    int matrix[N][N] = { { 0, 0, 0, 1}, 
+                         { 0, 0, 2, 0 }, 
+                         { 0, 3, 0, 0 }, 
+                         { 4, 0, 0, 0 } };
+    bool aboveSecondary = areZeroesAboveSecondary(matrix);
+    std::cout << (aboveSecondary ? "Yes" : "No") << '\n';
+    if (aboveSecondary && areZeroesUnderSecondary(matrix)) {
+        std::cout << "det: " << getDeterminantDiagonalMatrix(matrix) << '\n';
+    }
+    return 0;
+}
+```
+
+В функцията `areZeroesUnderSecondary` индексите `i` и `j` са `int`. Причината е, че при `i = 0` след стъпката `--i` `i` става най-голямото число за типа unsigned и външният цикъл не завършва.
+
+## Задача 9 - Кратни редове на двумерен масив
+
+## Задача 10 - Попълни с единици
+
+```c++
+#include <climits>
+
+constexpr unsigned MAX_SIZE = 10;
+
+unsigned countOnesAtRow(const int matrix[][MAX_SIZE], unsigned row, unsigned numCols) {
+    unsigned count = 0;
+    for (unsigned col = 0; col < numCols; ++col) {
+        if (matrix[row][col] == 1) ++count;
+    }
+    return count;
+}
+
+void fillRowWithOnes(int matrix[][MAX_SIZE], unsigned row, unsigned numCols) {
+    for (unsigned col = 0; col < numCols; ++col) {
+        matrix[row][col] = 1;
+    }
+}
+
+void modifyMatrix(int matrix[][MAX_SIZE], unsigned numRows, unsigned numCols) {
+    for (unsigned row = 0; row < numRows; ++row) {
+        if (countOnesAtRow(matrix, row, numCols) > 1) {
+            fillRowWithOnes(matrix, row, numCols);
+        }
+    }
+}
+```
+
+## Задача 11 - Плъзгаща се подматрица
+
+```c++
+const unsigned MAX_SIZE = 10;
+
+// намира сумата на елементие на матрица с начални и крайни индекси
+int sumSubmatrix(int matrix[][MAX_SIZE],
+    unsigned startRow, unsigned endRow, 
+    unsigned startCol, unsigned endCol) {
+    
+    int sum = 0;
+    for (unsigned i = startRow; i <= endRow; ++i) {
+        for (unsigned j = startCol; j <= endCol; ++j) {
+            sum += matrix[i][j];
+        }
+    }
+    return sum;
+}
+
+
+// изчислява сумата на всички възможни подматрици и връща максималната
+int maxSumSubmatrix(int matrix[MAX_SIZE][MAX_SIZE], 
+    unsigned M, unsigned N, unsigned p, unsigned q) {
+    
+    int maxSum = INT_MIN;
+    for (unsigned i = 0; i <= M - p; ++i) {
+        for (unsigned j = 0; j <= N - q; ++j) {
+            int currSum = sumSubmatrix(matrix, i, i + p - 1, j, j + q - 1);
+            if (currSum > maxSum) {
+                maxSum = currSum;
+            }
+        }
+    }
+    return maxSum;
+}
+```
+
+На функциите се подават коректни входни данни, т.е. в извикващата функция трябва да се извърши проверката: `1 <= p <= M` и `1 <= q <= N`.
+
+
+Трябва ни някаква начална стойност.
+`INT_MIN` е най-малкото цяло число, което може да се съхрани в тип `int`. Необходимо е да се включи библиотеката `climits`. Идеята е, че всяка друга сума на подматрица ще подобри `INT_MIN`. Винаги трябва да знаем колко големи/малки числа се подават на вход, за да изберем подходящ тип за променлива, в която да ги съхраним. Например числото `INT_MIN - 10` не се събира в `int` и ще се съхрани в такава променлива като `2147483638`.
+
+## Задача 12 - Лексикографски най-малък стълб
+
+```c++
+bool isLexicLessThan(int matrix[][MAX_SIZE], unsigned numRows, unsigned leftCol, unsigned rightCol) {
+    unsigned i = 0;
+    while (i < numRows && matrix[i][leftCol] == matrix[i][rightCol]) {
+        ++i;
+    }
+    return i < numRows && matrix[i][leftCol] < matrix[i][rightCol];
+}
+
+int getSumEven(int matrix[][MAX_SIZE], unsigned numRows, unsigned numCols) {
+    unsigned indexMinLexicColumn = 0;
+    for (unsigned j = 1; j < numCols; ++j) {
+        if (isLexicLessThan(matrix, numRows, j, indexMinLexicColumn)) {
+            indexMinLexicColumn = j;
+        }
+    }
+    int sum = 0;
+    for (unsigned i = 0; i < numRows; ++i) {
+        if (matrix[i][indexMinLexicColumn] % 2 == 0) {
+            sum += matrix[i][indexMinLexicColumn];
+        }
+    }
+    return sum;
+}
+```
+Нека `arr1` и `arr2` са масиви:
+В тази задача може да считаме, че:<br> 
+`arr1` е лексикографски по-малък от `arr2` т.с.т.к. на първия индекс `k`, на който се различават, `arr1[k] < arr2[k]`. 
+
+
+Въпрос: масивът `arr1` лексикографски по-малък ли е от себе си?
+
+## Задача 13 - Премахване на стълб
+
+```c++
+#include <iostream>
+
+const unsigned MAX_SIZE = 10;
+
+void initMatrix(int matrix[MAX_SIZE][MAX_SIZE], 
+    const unsigned numRows, const unsigned numCols) {
+    
+    for (unsigned i = 0; i < numRows; ++i) {
+        for (unsigned j = 0; j < numCols; ++j) {
+            std::cin >> matrix[i][j];
+        }
+    }
+}
+
+void removeColumn(int matrix[][MAX_SIZE], 
+    const unsigned numRows, unsigned& numCols, const unsigned k) {
+
+    for (unsigned col = k; col < numCols - 1; ++col) {
+        for (unsigned row = 0; row < numRows; ++row) {
+            matrix[row][col] = matrix[row][col + 1];
+        }
+    }
+    numCols--;
+}
+
+void printMatrix(const int matrix[][MAX_SIZE], 
+    const unsigned numRows, const unsigned numCols) {
+
+    for (unsigned i = 0; i < numRows; ++i) {
+        for (unsigned j = 0; j < numCols; ++j) {
+            std::cout << matrix[i][j] << ' ';
+        }
+        std::cout << '\n';
+    }
+}
+
+int main() {
+    unsigned numRows, numCols, k;
+    std::cin >> numRows >> numCols >> k;
+    int matrix[MAX_SIZE][MAX_SIZE];
+    
+    initMatrix(matrix, numRows, numCols);
+    removeColumn(matrix, numRows, numCols, k);
+    printMatrix(matrix, numRows, numCols);
+    return 0;
+}
+```
+
+За всяка от функциите си отговорете на въпроса защо някои от параметрите се подават с `const`.
+Може ли и към останалите параметри да се добави това ограничение?
+

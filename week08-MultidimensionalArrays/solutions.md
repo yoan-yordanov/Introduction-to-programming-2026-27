@@ -326,6 +326,80 @@ int main() {
 
 ## Задача 9 - Кратни редове на двумерен масив
 
+```c++
+
+constexpr unsigned MAX_SIZE = 10;
+
+bool isMultiple(const int matrix[][MAX_SIZE], unsigned row1, unsigned row2, unsigned numCols) {
+    int num1 = matrix[row1][0];
+    int num2 = matrix[row2][0];
+    int k;
+
+    if (num2 == 0) {
+        k = 0;
+    }
+    else {
+        if (num1 % num2 != 0) {
+            return false;
+        }
+        k = num1 / num2;
+    }
+
+    for (unsigned col = 1; col < numCols; ++col) {
+        num1 = matrix[row1][col];
+        num2 = matrix[row2][col];
+
+        if (num2 == 0 && k != 0) { // Пример 2 след кода по-надолу
+            return false;
+        }
+
+        if (num2 != 0 && (num1 % num2 != 0 || num1 / num2 != k)) { // Пример 3
+            return false;
+        }
+    }
+    return true;
+}
+
+bool isConditionSatisfied(const int matrix[][MAX_SIZE], unsigned numRows, unsigned numCols) {
+    for (unsigned i = 0; i < numRows; ++i) {
+        for (unsigned j = i + 1; j < numRows; ++j) {
+            if (isMultiple(matrix, i, j, numCols) || isMultiple(matrix, j, i, numCols)) {
+                return true;
+            } 
+        }
+    }
+    return false;
+}
+```
+
+За всеки два реда с индекси  `i` и `j`, за които `0 <= i < numRows` и `i < j < numCols`, проверяваме дали единият може да се получи от другия чрез умножение с цяло число.
+
+
+Трябва да разгледаме частните случаи, когато матрицата има нулеви елементи.<br>
+Пример 1:<br>
+```
+5 7 0
+0 0 0
+```
+В този случай втори ред се получава от първи, като се умножи с нула.
+
+
+Пример 2:<br>
+```
+5 7 0
+0 0 4
+```
+В този случай `k = 0`, но на последния стълб `0 * 0 != 4`. `isMultiple` връща лъжа.
+
+Пример 3:<br>
+```
+1 2 3 4
+-2 -4 -6 5
+```
+В този случай  `k = -2` и на последен стълб `5` не се дели на `4` - следвателно връщаме лъжа.
+Нека вместо `5` имаме `8`. Toгава `4` дели `8`, но пък частното е различно от `k`.
+
+
 ## Задача 10 - Попълни с единици
 
 ```c++

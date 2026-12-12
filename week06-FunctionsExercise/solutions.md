@@ -179,3 +179,159 @@ int main() {
 
 Забележете, че `res` и `coeff` също са от тип `unsigned long long`, за да съхранят достатъчно големи естествени числа.
 
+## Задача 5 - Проста трансформация
+
+```c++
+#include <cmath>
+
+int countDigits(int number) {
+    int numAbs = std::abs(number);
+
+    int count = 0;
+    while (numAbs > 0) {
+        count++;
+        numAbs /= 10;
+    }
+    
+    return number == 0 ? 1 : count;
+}
+
+int shiftLeft(int number) {
+    int numAbs = std::abs(number);
+
+    int coeff = std::pow(10, countDigits(numAbs) - 1);
+    int firstDigit = numAbs / coeff;
+    int last = numAbs % coeff;
+    int res = last * 10 + firstDigit;
+
+    return number > 0 ? res : -res;
+}
+```
+
+## Задача 6 - Получи другото число чрез прости трансформации
+
+```c++
+bool resultsOneFromOther(int num1, int num2) {
+    int numIter = countDigits(num1);
+    for (int i = 0; i < numIter; ++i) {
+        int currNumber = shiftLeft(num1);
+        
+        if (currNumber == num2) {
+            return true;
+        }
+
+        num1 = currNumber;
+    }
+    return false;
+}
+```
+
+Нека `num1` има `x` на брой цифри. След извършване на `x` на брой прости трансформации се получава числото `num1`. Следователно функцията връща лъжа, ако след `x` на брой трансформации не се получи `num2`.
+
+## Задача 7 - Автоморфно число
+
+```c++
+#include <iostream>
+
+bool isAutomorphic(int number) {
+    <?> sqNumber = number * number;
+
+    while (number > 0) {
+        if (sqNumber % 10 != number % 10) {
+            return false;
+        }
+        sqNumber /= 10;
+        number /= 10;
+    }
+
+    return true;
+}
+
+int main() {
+    int currNumber = 0;
+    int i = 0;
+    while (i < 10) {
+        if (isAutomorphic(currNumber)) {
+            <?> sq = currNumber * currNumber;
+            std::cout << currNumber << ' ' << sq << '\n';
+            ++i;
+        }
+        currNumber++;
+    }
+    return 0;
+}
+```
+
+Заместете <?> с подходящ числов тип.
+
+## Задача 8 - Прости числа след трансформация в даден интервал
+
+```c++
+bool isPrime(unsigned number) {
+    if (number == 0 || number == 1) {
+        return false;
+    }
+    
+    for (unsigned i = 2; i * i <= number; ++i) {
+        if (number % i == 0) {
+            return false;
+        }
+    }
+    return true;
+}
+
+int main() {
+    unsigned m, n;
+    std::cin >> m >> n;
+
+    for (unsigned number = m; number <= n; ++number) {
+        unsigned transf = shiftLeft(number);
+        if (isPrime(transf)) {
+            std::cout << number << ' ' << transf << '\n';
+        }
+    }
+    return 0;
+}
+```
+
+## Задача 9 - K-то по големина със сбор на цифрите в двоичен запис
+
+```c++
+int sumDigitInBinary(unsigned number) {
+    int sum = 0;
+    while (number > 0) {
+        sum += number % 2;
+        number /= 2;
+    }
+    return sum;
+}
+
+bool isSpecial(unsigned number) {
+    return sumDigitInBinary(number) % 3 == 0;
+}
+
+int main() {
+    unsigned a;
+    int k;
+    std::cin >> a >> k;
+
+    unsigned currNumber = a + 1;
+    while (k > 0) {
+        if (isSpecial(currNumber)) {
+            //std::cout << currNumber << '\n';
+            --k;
+        }
+        ++currNumber;
+    }
+    std::cout << currNumber - 1 << '\n';
+    return 0;
+}
+```
+
+Както в задача 3 няма нужда да намираме числото в двоичен вид - интересуваме се само от сбора на цифрите му.
+
+
+След намиране на `k`-тото по големина специално число `currNumber` се увеличава с `1`, преди `while` цикълът да спре при `k = 0`. Следвателно се извежда `currNumber - 1`.
+
+
+

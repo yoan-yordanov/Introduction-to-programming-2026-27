@@ -146,4 +146,4 @@ areAnagrams("hello", "world") -> false
 "aaaa bb ccc d " → 4
 ```
 
-Използвайте задача 6.
+Използвайте задача 8.
